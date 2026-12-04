@@ -1,0 +1,5 @@
+include(default)
+
+# StructuraSystems overrides glib (required by Qt with with_glib=True) to the version the rest of the graph uses.
+[replace_requires]
+glib/2.78.3: glib/2.86.5
