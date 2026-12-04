@@ -3340,6 +3340,36 @@ jobs:
         conan create ./glib/all --name=glib --version=2.86.5 -s build_type=Debug --build missing
         conan upload "*" -r protestator-conan -c
 
+  build-glib-windows:
+    runs-on: windows-latest
+    needs: [detect-changes, build-zlib-windows, build-libffi-windows, build-pcre2-windows, build-libgettext-windows, build-libiconv-windows, build-meson-windows, build-pkgconf-windows]
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-glib-windows') }}
+    env: # Or as an environment variable
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
+      ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: jfrog/setup-jfrog-cli@v4
+    - name: prepare runner
+      run: | 
+        $PSNativeCommandUseErrorActionPreference = $true
+        pip install conan --break-system-packages
+        conan profile detect
+        conan remote add protestator-conan $env:ARTIFACTORY_URL
+        conan remote login -p $env:ARTIFACTORY_TOKEN protestator-conan $env:ARTIFACTORY_USER
+        conan remote remove conancenter
+    - name: build release
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./glib/all --name=glib --version=2.86.5 --build missing
+        conan upload "*" -r protestator-conan -c
+    - name: build debug
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./glib/all --name=glib --version=2.86.5 -s build_type=Debug --build missing
+        conan upload "*" -r protestator-conan -c
+
   build-paho-c:
     runs-on: ubuntu-latest
     env: # Or as an environment variable
@@ -3573,6 +3603,36 @@ jobs:
         conan create ./harfbuzz/all --name=harfbuzz --version=12.3.0 -s build_type=Debug --build missing
         conan upload "*" -r protestator-conan -c
 
+  build-harfbuzz-windows:
+    runs-on: windows-latest
+    needs: [detect-changes, build-freetype-windows, build-glib-windows, build-meson-windows, build-pkgconf-windows]
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-harfbuzz-windows') }}
+    env: # Or as an environment variable
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
+      ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: jfrog/setup-jfrog-cli@v4
+    - name: prepare runner
+      run: | 
+        $PSNativeCommandUseErrorActionPreference = $true
+        pip install conan --break-system-packages
+        conan profile detect
+        conan remote add protestator-conan $env:ARTIFACTORY_URL
+        conan remote login -p $env:ARTIFACTORY_TOKEN protestator-conan $env:ARTIFACTORY_USER
+        conan remote remove conancenter
+    - name: build release
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./harfbuzz/all --name=harfbuzz --version=12.3.0 --build missing
+        conan upload "*" -r protestator-conan -c
+    - name: build debug
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./harfbuzz/all --name=harfbuzz --version=12.3.0 -s build_type=Debug --build missing
+        conan upload "*" -r protestator-conan -c
+
 
   build-qt:
     runs-on: ubuntu-latest
@@ -3668,6 +3728,31 @@ jobs:
     - name: build with charts and nettools
       run: | 
         conan create ./qt/6.x.x --name=qt --version=6.12.0 -o qtcharts=True -o qthttpserver=True -s build_type=Debug --build missing
+        conan upload "*" -r protestator-conan -c
+
+  build-qt-windows:
+    runs-on: windows-latest
+    needs: [detect-changes, build-zlib-windows, build-openssl-windows, build-pcre2-windows, build-double-conversion-windows, build-freetype-windows, build-harfbuzz-windows, build-libpng-windows, build-sqlite3-windows, build-libpq-windows, build-brotli-windows, build-md4c-windows, build-cmake-windows, build-ninja-windows, build-pkgconf-windows]
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-qt-windows') }}
+    env: # Or as an environment variable
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
+      ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: jfrog/setup-jfrog-cli@v4
+    - name: prepare runner
+      run: | 
+        $PSNativeCommandUseErrorActionPreference = $true
+        pip install conan --break-system-packages
+        conan profile detect
+        conan remote add protestator-conan $env:ARTIFACTORY_URL
+        conan remote login -p $env:ARTIFACTORY_TOKEN protestator-conan $env:ARTIFACTORY_USER
+        conan remote remove conancenter
+    - name: build
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./qt/6.x.x --name=qt --version=6.12.0 -s compiler.cppstd=17 --build missing
         conan upload "*" -r protestator-conan -c
 
   build-strawberry-perl-windows:
