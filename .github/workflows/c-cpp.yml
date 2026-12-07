@@ -3838,7 +3838,7 @@ jobs:
     - name: build
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
-        conan create ./qt/6.x.x --name=qt --version=6.12.0 -s compiler.cppstd=20 -o 'qt/*:qtdeclarative=True' -o 'qt/*:qtshadertools=True' -o 'qt/*:with_pq=False' -o 'qt/*:with_odbc=False' --build missing
+        conan create ./qt/6.x.x --name=qt --version=6.12.0 -s compiler.cppstd=20 -o 'qt/*:qtdeclarative=True' -o 'qt/*:qtshadertools=True' -o 'qt/*:with_pq=False' -o 'qt/*:with_odbc=False' -c "qt/*:tools.cmake.cmaketoolchain:extra_variables={'BUILD_WITH_PCH': 'OFF'}" --build missing
         conan upload "*" -r protestator-conan -c
 
   # Qt as StructuraSystems requires it on Windows (shared library, host context; StructuraSystems builds with C++20 there).
@@ -3864,7 +3864,7 @@ jobs:
     - name: build
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
-        conan create ./qt/6.x.x --name=qt --version=6.12.0 -s compiler.cppstd=20 -o 'qt/*:qtdeclarative=True' -o 'qt/*:qtshadertools=True' -o 'qt/*:with_pq=False' -o 'qt/*:with_odbc=False' -o 'qt/*:shared=True' -o 'openssl/*:shared=True' -o 'md4c/*:shared=True' --build missing
+        conan create ./qt/6.x.x --name=qt --version=6.12.0 -s compiler.cppstd=20 -o 'qt/*:qtdeclarative=True' -o 'qt/*:qtshadertools=True' -o 'qt/*:with_pq=False' -o 'qt/*:with_odbc=False' -o 'qt/*:shared=True' -o 'openssl/*:shared=True' -o 'md4c/*:shared=True' -c "qt/*:tools.cmake.cmaketoolchain:extra_variables={'BUILD_WITH_PCH': 'OFF'}" --build missing
         conan upload "*" -r protestator-conan -c
 
   build-strawberry-perl-windows:
