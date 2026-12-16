@@ -2,8 +2,9 @@ import os
 
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
-from conan.tools.build import check_min_cppstd
+from conan.tools.build import can_run, check_min_cppstd
 from conan.tools.cmake import cmake_layout, CMakeToolchain, CMakeDeps, CMake
+from conan.tools.env import VirtualRunEnv
 from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm
 from conan.tools.scm import Version
 from conan.tools.microsoft import is_msvc
@@ -151,6 +152,9 @@ class DrogonConan(ConanFile):
         if self.options.get_safe("with_yaml_cpp"):
             deps.set_property("yaml-cpp", "cmake_additional_variables_prefixes", ["YAML_CPP"])
         deps.generate()
+        if self.settings.os == "Windows" and self.options.with_ctl and can_run(self):
+            # _drogon_ctl.exe is executed during the build and needs the DLLs of the dependencies
+            VirtualRunEnv(self).generate(scope="build")
 
     def build(self):
         cmake = CMake(self)
@@ -169,7 +173,7 @@ class DrogonConan(ConanFile):
         self.cpp_info.set_property("cmake_build_modules", [os.path.join("lib", "cmake", "Drogon", "DrogonUtilities.cmake"),
                                                            os.path.join("lib", "cmake", "Drogon", "ParseAndAddDrogonTests.cmake")])
         if self.settings.os == "Windows":
-            self.cpp_info.system_libs.extend(["rpcrt4", "ws2_32", "crypt32", "advapi32"])
+            self.cpp_info.system_libs.extend(["rpcrt4", "ws2_32", "crypt32", "advapi32", "shlwapi", "iphlpapi"])
         if self.settings.compiler == "gcc" and Version(self.settings.compiler.version).major == "8":
             self.cpp_info.system_libs.append("stdc++fs")
 
