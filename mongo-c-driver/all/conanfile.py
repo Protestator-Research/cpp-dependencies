@@ -181,6 +181,10 @@ class MongoCDriverConan(ConanFile):
         # cleanup rpath
         replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
                               "set (CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)", "")
+        if is_msvc(self) and Version(self.settings.compiler.version) >= "195":
+            # MSVC 19.5x emits C4047 for valid pointer-to-bool conversions, which upstream promotes to an error
+            replace_in_file(self, os.path.join(self.source_folder, "build", "cmake", "MongoC-Warnings.cmake"),
+                                  " msvc:/we4047", "")
 
     def build(self):
         self._patch_sources()
