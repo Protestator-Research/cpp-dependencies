@@ -3487,6 +3487,37 @@ jobs:
         conan upload "*" -r protestator-conan -c
 
 
+  build-mongoc-windows:
+    runs-on: windows-latest
+    needs: [detect-changes, build-snappy-windows, build-openssl-windows, build-zlib-windows, build-icu-windows, build-pkgconf-windows, build-zstd-windows]
+    if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-mongoc-windows') }}
+    env: # Or as an environment variable
+      ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
+      ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
+      ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+    steps:
+    - uses: actions/checkout@v4
+    - uses: jfrog/setup-jfrog-cli@v4
+    - name: prepare runner
+      run: | 
+        $PSNativeCommandUseErrorActionPreference = $true
+        pip install conan --break-system-packages
+        conan profile detect
+        conan remote add protestator-conan $env:ARTIFACTORY_URL
+        conan remote login -p $env:ARTIFACTORY_TOKEN protestator-conan $env:ARTIFACTORY_USER
+        conan remote remove conancenter
+    - name: build release
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./mongo-c-driver/all --name=mongo-c-driver --version=2.5.7 --build missing -o '*:shared=True'
+        conan upload "*" -r protestator-conan -c
+    - name: build debug
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        conan create ./mongo-c-driver/all --name=mongo-c-driver --version=2.5.7 -s build_type=Debug --build missing -o '*:shared=True'
+        conan upload "*" -r protestator-conan -c
+
+
   build-mongocxx:
     runs-on: ubuntu-latest
     needs: [detect-changes, build-mongoc, build-boost]
@@ -3763,7 +3794,7 @@ jobs:
         conan upload "*" -r protestator-conan -c
 
   build-qt-windows:
-    runs-on: windows-latest
+    runs-on: WinLargerRunner
     needs: [detect-changes, build-zlib-windows, build-openssl-windows, build-pcre2-windows, build-double-conversion-windows, build-freetype-windows, build-harfbuzz-windows, build-libpng-windows, build-sqlite3-windows, build-libpq-windows, build-brotli-windows, build-md4c-windows, build-cmake-windows, build-ninja-windows, build-pkgconf-windows]
     if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-qt-windows') }}
     env: # Or as an environment variable
@@ -3849,7 +3880,7 @@ jobs:
 
   # Qt as StructuraSystems uses it as build tool on Windows (static, build context; StructuraSystems builds with C++20 there).
   build-qt-structurasystems-tool-windows:
-    runs-on: windows-latest
+    runs-on: WinLargerRunner
     needs: [detect-changes, build-zlib-windows, build-openssl-windows, build-pcre2-windows, build-double-conversion-windows, build-freetype-windows, build-harfbuzz-windows, build-libpng-windows, build-sqlite3-windows, build-libpq-windows, build-brotli-windows, build-md4c-windows, build-cmake-windows, build-ninja-windows, build-pkgconf-windows]
     if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-qt-structurasystems-tool-windows') }}
     env: # Or as an environment variable
@@ -3875,7 +3906,7 @@ jobs:
 
   # Qt as StructuraSystems requires it on Windows (shared library, host context; StructuraSystems builds with C++20 there).
   build-qt-structurasystems-windows:
-    runs-on: windows-latest
+    runs-on: WinLargerRunner
     needs: [detect-changes, build-zlib-windows, build-openssl-windows, build-pcre2-windows, build-double-conversion-windows, build-freetype-windows, build-harfbuzz-windows, build-libpng-windows, build-sqlite3-windows, build-libpq-windows, build-brotli-windows, build-md4c-windows, build-cmake-windows, build-ninja-windows, build-pkgconf-windows, build-glib-windows, build-libffi-windows, build-libiconv-windows, build-libgettext-windows, build-bzip2-windows]
     if: ${{ !cancelled() && !failure() && contains(fromJSON(needs.detect-changes.outputs.jobs), 'build-qt-structurasystems-windows') }}
     env: # Or as an environment variable
