@@ -3801,6 +3801,8 @@ jobs:
       ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
       ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
       ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+      # Short Conan cache path: below C:\Users\runneradmin\.conan2 the Qt object file paths exceed MAX_PATH (cl.exe: C1083).
+      CONAN_HOME: C:\c2
     steps:
     - uses: actions/checkout@v4
     - uses: jfrog/setup-jfrog-cli@v4
@@ -3887,6 +3889,8 @@ jobs:
       ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
       ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
       ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+      # Short Conan cache path: below C:\Users\runneradmin\.conan2 the Qt object file paths exceed MAX_PATH (cl.exe: C1083).
+      CONAN_HOME: C:\c2
     steps:
     - uses: actions/checkout@v4
     - uses: jfrog/setup-jfrog-cli@v4
@@ -3913,6 +3917,8 @@ jobs:
       ARTIFACTORY_URL: ${{ secrets.ARTIFACTORY_URL }}
       ARTIFACTORY_TOKEN: ${{ secrets.ARTIFACTORY_TOKEN }}
       ARTIFACTORY_USER: ${{secrets.ARTIFACTORY_USERNAME}}
+      # Short Conan cache path: below C:\Users\runneradmin\.conan2 the Qt object file paths exceed MAX_PATH (cl.exe: C1083).
+      CONAN_HOME: C:\c2
     steps:
     - uses: actions/checkout@v4
     - uses: jfrog/setup-jfrog-cli@v4
